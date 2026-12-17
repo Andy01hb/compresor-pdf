@@ -52,7 +52,7 @@ jobs:
           # 124 = siguió abierto hasta el timeout, o sea, arrancó bien
           test "$code" -eq 124 || { echo "El programa terminó con código $code"; exit 1; }
       - name: Armar el .deb
-        run: empaquetado/hacer_deb.sh "${GITHUB_REF_NAME#v}"
+        run: empaquetado/hacer_deb.sh "$(echo "${GITHUB_REF_NAME#v}" | grep -E "^[0-9]" || echo 0.0.0)"
       - uses: actions/upload-artifact@v4
         with:
           name: ubuntu
@@ -66,7 +66,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.9"
       - name: Compilar el APK firmado
@@ -76,7 +76,7 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/compresor.jks"
           export KEYSTORE_PATH="$RUNNER_TEMP/compresor.jks"
-          export VERSION_NAME="${GITHUB_REF_NAME#v}"
+          export VERSION_NAME="$(echo "${GITHUB_REF_NAME#v}" | grep -E "^[0-9]" || echo 0.0.0)"
           export VERSION_CODE="${{ github.run_number }}"
           gradle -p android --no-daemon assembleRelease
           cp android/app/build/outputs/apk/release/app-release.apk compresor-pdf.apk
@@ -96,6 +96,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp ubuntu/compresor-pdf_*_amd64.deb compresor-pdf_amd64.deb
-          gh release create "${{ github.ref_name }}" -R "${{ github.repository }}" windows/CompresorPDF.exe compresor-pdf_amd64.deb \
+          gh release create "${{ github.ref_name }}" -R "${{ github.repository }}" windows/CompresorPDF.exe compresor-pdf_amd64.deb android/compresor-pdf.apk \
             --title "Compresor de PDF ${{ github.ref_name }}" \
             --notes "Windows: descarga CompresorPDF.exe y ábrelo. Ubuntu: descarga compresor-pdf_amd64.deb y ábrelo para instalarlo; aparece como Compresor de PDF en tus aplicaciones. Android: descarga compresor-pdf.apk y ábrelo para instalarlo."

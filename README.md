@@ -6,6 +6,7 @@ Programa para Windows que reduce el peso de archivos PDF (escaneos, fotos, docum
 
 - **Windows:** [CompresorPDF.exe](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/CompresorPDF.exe) — se abre con doble clic, sin instalar.
 - **Ubuntu:** [compresor-pdf_amd64.deb](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/compresor-pdf_amd64.deb) — ábrelo para instalarlo (o `sudo apt install ./compresor-pdf_amd64.deb`); aparece como **Compresor de PDF** en tus aplicaciones.
+- **Android (10 o más nuevo):** [compresor-pdf.apk](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/compresor-pdf.apk) — ábrelo en el teléfono para instalarlo (permite "instalar apps desconocidas" si lo pide). También aparece en el menú **Compartir** de WhatsApp, Archivos o Drive; los resultados se guardan en **Descargas › Compresor PDF**.
 
 ## Uso
 

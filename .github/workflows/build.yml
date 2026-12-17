@@ -21,9 +21,54 @@ jobs:
       - name: Probar el motor de compresión
         run: python prueba.py
       - name: Compilar el .exe
-        run: pyinstaller --noconfirm --onefile --windowed --name CompresorPDF --icon icono.ico --add-data "icono.ico;." compresor.py
+        run: pyinstaller --noconfirm --onefile --windowed --name CompresorPDF --icon icono.ico --add-data "icono.ico;." --add-data "icono.png;." compresor.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/CompresorPDF.exe
+
+  ubuntu:
+    # 22.04 para que el binario también corra en versiones de Ubuntu más nuevas
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tk8.6 tcl8.6 xvfb
+          pip install "pymupdf==2.2.*" pyinstaller
+      - name: Probar el motor de compresión
+        run: python prueba.py
+      - name: Compilar el binario
+        run: pyinstaller --noconfirm --onefile --windowed --name CompresorPDF --add-data "icono.png:." compresor.py
+      - name: Comprobar que la ventana abre
+        run: |
+          set +e
+          xvfb-run -a timeout 8 dist/CompresorPDF
+          code=$?
+          # 124 = siguió abierto hasta el timeout, o sea, arrancó bien
+          test "$code" -eq 124 || { echo "El programa terminó con código $code"; exit 1; }
+      - name: Armar el .deb
+        run: empaquetado/hacer_deb.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu
+          path: compresor-pdf_*_amd64.deb
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build, ubuntu]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
       - name: Publicar en Releases
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/CompresorPDF.exe --title "Compresor de PDF ${{ github.ref_name }}" --notes "Descarga CompresorPDF.exe, ábrelo, elige tus PDF y presiona Comprimir."
+        run: |
+          cp ubuntu/compresor-pdf_*_amd64.deb compresor-pdf_amd64.deb
+          gh release create "${{ github.ref_name }}" -R "${{ github.repository }}" windows/CompresorPDF.exe compresor-pdf_amd64.deb \
+            --title "Compresor de PDF ${{ github.ref_name }}" \
+            --notes "Windows: descarga CompresorPDF.exe y ábrelo. Ubuntu: descarga compresor-pdf_amd64.deb y ábrelo para instalarlo; aparece como Compresor de PDF en tus aplicaciones."

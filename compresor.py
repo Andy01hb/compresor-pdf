@@ -73,15 +73,20 @@ class App(tk.Tk):
         self.configure(bg="white")
         self.archivos: list[str] = []
         try:
-            self.iconbitmap(default=recurso("icono.ico"))
+            if sys.platform == "win32":
+                self.iconbitmap(default=recurso("icono.ico"))
+            else:
+                self.iconphoto(True, tk.PhotoImage(file=recurso("icono.png")))
         except Exception:
             pass
 
         estilo = ttk.Style(self)
-        try:
-            estilo.theme_use("vista")
-        except tk.TclError:
-            pass
+        for tema in ("vista", "clam"):  # "vista" en Windows; "clam" se ve limpio en Linux
+            try:
+                estilo.theme_use(tema)
+                break
+            except tk.TclError:
+                continue
         estilo.configure("Titulo.TLabel", font=("Segoe UI", 18, "bold"), foreground=AZUL, background="white")
         estilo.configure("Sub.TLabel", font=("Segoe UI", 10), foreground="#555", background="white")
         estilo.configure("TLabel", background="white", font=("Segoe UI", 10))
@@ -167,10 +172,19 @@ class App(tk.Tk):
         self.boton.state(["!disabled"])
         self.estado.config(text="Listo. Los archivos comprimidos están junto a los originales.")
         if messagebox.askyesno("Compresor de PDF", "\n".join(resultados) + "\n\n¿Abrir la carpeta?"):
-            try:
-                os.startfile(carpeta)  # type: ignore[attr-defined]
-            except Exception:
-                pass
+            abrir_carpeta(carpeta)
+
+
+def abrir_carpeta(carpeta: str) -> None:
+    try:
+        if sys.platform == "win32":
+            os.startfile(carpeta)  # type: ignore[attr-defined]
+        else:
+            import subprocess
+
+            subprocess.Popen(["xdg-open", carpeta])
+    except Exception:
+        pass
 
 
 def recurso(nombre: str) -> str:

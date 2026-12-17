@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Compresor de PDF
+Comment=Reduce el peso de archivos PDF
+Exec=/opt/compresor-pdf/CompresorPDF %F
+Icon=compresor-pdf
+Terminal=false
+Categories=Office;Utility;
+MimeType=application/pdf;

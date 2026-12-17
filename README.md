@@ -2,9 +2,14 @@
 
 Programa para Windows que reduce el peso de archivos PDF (escaneos, fotos, documentos con imágenes).
 
-**Descarga:** [CompresorPDF.exe](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/CompresorPDF.exe)
+## Descarga
 
-1. Abre `CompresorPDF.exe` (no requiere instalación).
+- **Windows:** [CompresorPDF.exe](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/CompresorPDF.exe) — se abre con doble clic, sin instalar.
+- **Ubuntu:** [compresor-pdf_amd64.deb](https://github.com/Andy01hb/compresor-pdf/releases/latest/download/compresor-pdf_amd64.deb) — ábrelo para instalarlo (o `sudo apt install ./compresor-pdf_amd64.deb`); aparece como **Compresor de PDF** en tus aplicaciones.
+
+## Uso
+
+1. Abre el programa.
 2. Presiona **Elegir PDF…** y selecciona uno o varios archivos.
 3. Escoge el nivel: *Alta calidad*, *Equilibrado* o *Máxima compresión*.
 4. Presiona **Comprimir**. El resultado se guarda junto al original como `nombre (comprimido).pdf`; el original no se toca.

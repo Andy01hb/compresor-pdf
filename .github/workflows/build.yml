@@ -1,0 +1,29 @@
+name: Compilar para Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install "pymupdf==2.2.*" pyinstaller
+      - name: Probar el motor de compresión
+        run: python prueba.py
+      - name: Compilar el .exe
+        run: pyinstaller --noconfirm --onefile --windowed --name CompresorPDF --icon icono.ico --add-data "icono.ico;." compresor.py
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/CompresorPDF.exe --title "Compresor de PDF ${{ github.ref_name }}" --notes "Descarga CompresorPDF.exe, ábrelo, elige tus PDF y presiona Comprimir."
